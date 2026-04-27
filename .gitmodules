@@ -1,0 +1,3 @@
+[submodule "external/livekit-sdk"]
+	path = external/livekit-sdk
+	url = https://github.com/livekit/client-sdk-cpp.git
