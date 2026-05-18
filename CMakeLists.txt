@@ -23,7 +23,16 @@ qt_add_executable(appLivekit main.cpp)
 qt_add_qml_module(appLivekit
     URI Livekit
     QML_FILES Main.qml
-    SOURCES livekitroomdelegate.h livekitroomdelegate.cpp
+    SOURCES
+        livekit/MediaReceivers.h
+        livekit/LivekitRoomDelegate.h
+        livekit/LivekitRoomDelegate.cpp
+        livekit/AudioGenerator.h
+        livekit/AudioGenerator.cpp
+        livekit/VideoGenerator.h
+        livekit/VideoGenerator.cpp
+        livekit/LiveKitService.h
+        livekit/LiveKitService.cpp
 )
 
 set_target_properties(appLivekit PROPERTIES
