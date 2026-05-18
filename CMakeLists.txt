@@ -23,6 +23,7 @@ qt_add_executable(appLivekit main.cpp)
 qt_add_qml_module(appLivekit
     URI Livekit
     QML_FILES Main.qml
+    SOURCES livekitroomdelegate.h livekitroomdelegate.cpp
 )
 
 set_target_properties(appLivekit PROPERTIES
