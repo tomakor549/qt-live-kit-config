@@ -33,6 +33,8 @@ qt_add_qml_module(appLivekit
         livekit/VideoGenerator.cpp
         livekit/LiveKitService.h
         livekit/LiveKitService.cpp
+        livekit/VideoSurface.h
+        livekit/VideoSurface.cpp
 )
 
 set_target_properties(appLivekit PROPERTIES
