@@ -4,7 +4,7 @@ project(Livekit VERSION 0.1 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(QT_QML_GENERATE_QMLLS_INI ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Quick)
+find_package(Qt6 REQUIRED COMPONENTS Quick Multimedia)
 qt_standard_project_setup(REQUIRES 6.8)
 
 # === LIVEKIT ===
@@ -27,12 +27,14 @@ qt_add_qml_module(appLivekit
         livekit/MediaReceivers.h
         livekit/LivekitRoomDelegate.h
         livekit/LivekitRoomDelegate.cpp
-        livekit/MediaGenerator.h
-        livekit/MediaGenerator.cpp
+        livekit/MediaCapture.h
+        livekit/MediaCapture.cpp
         livekit/LiveKitService.h
         livekit/LiveKitService.cpp
         livekit/VideoSurface.h
         livekit/VideoSurface.cpp
+        livekit/RoomViewModel.h
+        livekit/RoomViewModel.cpp
 )
 
 set_target_properties(appLivekit PROPERTIES
@@ -44,6 +46,7 @@ set_target_properties(appLivekit PROPERTIES
 
 target_link_libraries(appLivekit
     PRIVATE Qt6::Quick
+    PRIVATE Qt6::Multimedia
     PRIVATE LiveKit::livekit
 )
 

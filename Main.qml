@@ -4,10 +4,10 @@ Window {
     width: 1280
     height: 720
     visible: true
-    title: qsTr("LiveKit Preview")
+    title: qsTr("LiveKit Video")
     color: "black"
 
-    // ---- Galeria wideo uczestników (przewijana poziomo) ----
+    // ---- Galeria zdalnych uczestników (przewijana poziomo) ----
     Item {
         id: galleryStrip
         anchors {
@@ -24,7 +24,7 @@ Window {
 
         Text {
             anchors { left: parent.left; top: parent.top; margins: 8 }
-            text: "Uczestnicy"
+            text: "Uczestnicy (" + roomViewModel.remoteSurfaces.length + ")"
             color: "#888888"
             font.pixelSize: 12
         }
@@ -45,70 +45,42 @@ Window {
                 spacing: 8
                 height: parent.height
 
-                // ---- Uczestnik 1 ----
-                Item {
-                    width: 240
-                    height: parent.height
+                Repeater {
+                    model: roomViewModel.remoteSurfaces
 
-                    Rectangle {
-                        anchors.fill: parent
-                        color: "#222222"
-                        radius: 4
-                    }
+                    Item {
+                        required property var modelData
+                        width: 240
+                        height: remoteRow.height
 
-                    Image {
-                        anchors.fill: parent
-                        fillMode: Image.PreserveAspectFit
-                        cache: false
-                        smooth: true
-                        source: videoSurface.frameId > 0
-                                ? "image://livekit/" + videoSurface.frameId
-                                : ""
-                    }
+                        Rectangle {
+                            anchors.fill: parent
+                            color: "#222222"
+                            radius: 4
+                        }
 
-                    Text {
-                        anchors.centerIn: parent
-                        visible: videoSurface.frameId === 0
-                        text: "Uczestnik 1"
-                        color: "#aaaaaa"
-                        font.pixelSize: 13
-                    }
-                }
+                        Image {
+                            anchors.fill: parent
+                            fillMode: Image.PreserveAspectFit
+                            cache: false
+                            smooth: true
+                            source: modelData.source
+                        }
 
-                // ---- Uczestnik 2 ----
-                Item {
-                    width: 240
-                    height: parent.height
-
-                    Rectangle {
-                        anchors.fill: parent
-                        color: "#222222"
-                        radius: 4
-                    }
-
-                    Image {
-                        anchors.fill: parent
-                        fillMode: Image.PreserveAspectFit
-                        cache: false
-                        smooth: true
-                        source: videoSurface2.frameId > 0
-                                ? "image://livekit2/" + videoSurface2.frameId
-                                : ""
-                    }
-
-                    Text {
-                        anchors.centerIn: parent
-                        visible: videoSurface2.frameId === 0
-                        text: "Uczestnik 2"
-                        color: "#aaaaaa"
-                        font.pixelSize: 13
+                        Text {
+                            anchors.centerIn: parent
+                            visible: modelData.source === ""
+                            text: "Oczekiwanie na wideo..."
+                            color: "#aaaaaa"
+                            font.pixelSize: 13
+                        }
                     }
                 }
             }
         }
     }
 
-    // ---- Główny widok – moje wideo ----
+    // ---- Mój lokalny podgląd wideo (widok główny) ----
     Item {
         anchors {
             top: galleryStrip.bottom
@@ -123,15 +95,13 @@ Window {
             fillMode: Image.PreserveAspectFit
             cache: false
             smooth: true
-            source: localSurface.frameId > 0
-                    ? "image://livekit-local/" + localSurface.frameId
-                    : ""
+            source: roomViewModel.localSurface ? roomViewModel.localSurface.source : ""
         }
 
         Text {
             anchors.centerIn: parent
-            visible: localSurface.frameId === 0
-            text: "Oczekiwanie na moje wideo..."
+            visible: !roomViewModel.localSurface || roomViewModel.localSurface.source === ""
+            text: "Oczekiwanie na obraz z kamery..."
             color: "#aaaaaa"
             font.pixelSize: 18
         }

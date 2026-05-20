@@ -1,99 +1,88 @@
 #include "LiveKitService.h"
-#include "MediaGenerator.h"
+#include "MediaCapture.h"
 
 #include <QDebug>
 
-LiveKitService::LiveKitService()
-    : m_videoReceiver(new VideoFrameReceiver()),
-      m_videoReceiver2(new VideoFrameReceiver()),
-      m_audioReceiver(new AudioFrameReceiver()) {}
+LiveKitService::LiveKitService() {}
 
 LiveKitService::~LiveKitService() { shutdown(); }
 
+void LiveKitService::setVideoSubscribedCallback(LivekitRoomDelegate::VideoSubscribedCb cb) {
+    _on_video_subscribed = std::move(cb);
+}
+
+void LiveKitService::setAudioSubscribedCallback(LivekitRoomDelegate::AudioSubscribedCb cb) {
+    _on_audio_subscribed = std::move(cb);
+}
+
+void LiveKitService::setVideoUnsubscribedCallback(LivekitRoomDelegate::TrackRemovedCb cb) {
+    _on_video_unsubscribed = std::move(cb);
+}
+
+void LiveKitService::setAudioUnsubscribedCallback(LivekitRoomDelegate::TrackRemovedCb cb) {
+    _on_audio_unsubscribed = std::move(cb);
+}
+
 bool LiveKitService::connect(const std::string &url, const std::string &token,
-                             MediaGenerator::FrameCallback localPreviewCallback) {
-  livekit::RoomOptions opts;
-  opts.auto_subscribe = true;
-  opts.dynacast = true;
+                              MediaCapture::FrameCallback localPreviewCallback) {
+    livekit::RoomOptions opts;
+    opts.auto_subscribe = true;
+    opts.dynacast = true;
 
-  m_delegate = std::make_unique<LivekitRoomDelegate>();
-  m_delegate->videoReceiver = m_videoReceiver;
-  m_delegate->videoReceiver2 = m_videoReceiver2;
-  m_delegate->audioReceiver = m_audioReceiver;
+    _delegate = std::make_unique<LivekitRoomDelegate>();
+    _delegate->on_video_subscribed   = _on_video_subscribed;
+    _delegate->on_audio_subscribed   = _on_audio_subscribed;
+    _delegate->on_video_unsubscribed = _on_video_unsubscribed;
+    _delegate->on_audio_unsubscribed = _on_audio_unsubscribed;
 
-  m_room.setDelegate(m_delegate.get());
+    _room.setDelegate(_delegate.get());
 
-  if (!m_room.Connect(url, token, opts)) {
-    qCritical() << "Failed to connect to LiveKit";
-    return false;
-  }
+    if (!_room.Connect(url, token, opts)) {
+        qCritical() << "Nie udało się połączyć z LiveKit";
+        return false;
+    }
+    qDebug() << "Połączono z pokojem!";
 
-  qDebug() << "Connected to room!";
+    // Mikrofon → LiveKit
+    auto audio_source = std::make_shared<livekit::AudioSource>(48000, 1, 10);
+    auto audio_track =
+        livekit::LocalAudioTrack::createLocalAudioTrack("audio", audio_source);
+    livekit::TrackPublishOptions audio_opts;
+    audio_opts.source = livekit::TrackSource::SOURCE_MICROPHONE;
+    try {
+        _room.localParticipant()->publishTrack(audio_track, audio_opts);
+        qDebug() << "Opublikowano track audio";
+    } catch (const std::exception &e) {
+        qWarning() << "Błąd publikacji audio:" << e.what();
+        return false;
+    }
 
-  QObject::connect(m_videoReceiver, &VideoFrameReceiver::newVideoFrame,
-                   [](const livekit::VideoFrameEvent &) {
-                     qDebug() << "New video frame received";
-                   });
+    // Kamera → LiveKit
+    auto video_source = std::make_shared<livekit::VideoSource>(1280, 720);
+    auto video_track =
+        livekit::LocalVideoTrack::createLocalVideoTrack("camera", video_source);
+    livekit::TrackPublishOptions video_opts;
+    video_opts.source = livekit::TrackSource::SOURCE_CAMERA;
+    try {
+        _room.localParticipant()->publishTrack(video_track, video_opts);
+        qDebug() << "Opublikowano track wideo";
+    } catch (const std::exception &e) {
+        qWarning() << "Błąd publikacji wideo:" << e.what();
+        return false;
+    }
 
-  QObject::connect(m_audioReceiver, &AudioFrameReceiver::newAudioFrame,
-                   [](const livekit::AudioFrameEvent &) {
-                     qDebug() << "New audio frame received";
-                   });
+    _media_capture = std::make_unique<MediaCapture>();
+    _media_capture->start(audio_source, video_source, std::move(localPreviewCallback));
 
-  // Audio track
-  auto audioSource = std::make_shared<livekit::AudioSource>(48000, 1, 10);
-  auto audioTrack =
-      livekit::LocalAudioTrack::createLocalAudioTrack("audio", audioSource);
-
-  livekit::TrackPublishOptions audioOpts;
-  audioOpts.source = livekit::TrackSource::SOURCE_MICROPHONE;
-
-  try {
-    m_room.localParticipant()->publishTrack(audioTrack, audioOpts);
-    qDebug() << "Published audio track";
-  } catch (const std::exception &e) {
-    qWarning() << "Failed to publish audio:" << e.what();
-    return false;
-  }
-
-  // Video track 1
-  auto videoSource1 = std::make_shared<livekit::VideoSource>(1280, 720);
-  auto videoTrack1 =
-      livekit::LocalVideoTrack::createLocalVideoTrack("video1", videoSource1);
-
-  livekit::TrackPublishOptions videoOpts;
-  videoOpts.source = livekit::TrackSource::SOURCE_CAMERA;
-
-  try {
-    m_room.localParticipant()->publishTrack(videoTrack1, videoOpts);
-    qDebug() << "Published video track 1";
-  } catch (const std::exception &e) {
-    qWarning() << "Failed to publish video 1:" << e.what();
-    return false;
-  }
-
-  // Video track 2
-  auto videoSource2 = std::make_shared<livekit::VideoSource>(1280, 720);
-  auto videoTrack2 =
-      livekit::LocalVideoTrack::createLocalVideoTrack("video2", videoSource2);
-
-  livekit::TrackPublishOptions videoOpts2;
-  videoOpts2.source = livekit::TrackSource::SOURCE_CAMERA;
-
-  try {
-    m_room.localParticipant()->publishTrack(videoTrack2, videoOpts2);
-    qDebug() << "Published video track 2";
-  } catch (const std::exception &e) {
-    qWarning() << "Failed to publish video 2:" << e.what();
-    return false;
-  }
-
-  m_mediaGenerator.start(audioSource, videoSource1, videoSource2, std::move(localPreviewCallback));
-
-  return true;
+    return true;
 }
 
 void LiveKitService::shutdown() {
-  m_mediaGenerator.stop();
-  livekit::shutdown();
+    if (_media_capture) {
+        _media_capture->stop();
+        _media_capture.reset();
+    }
+    // Resetowanie delegata zamyka wszystkie zdalne strumienie i czeka na wątki
+    _delegate.reset();
+    livekit::shutdown();
 }

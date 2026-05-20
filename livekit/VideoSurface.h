@@ -1,43 +1,58 @@
 #pragma once
 
+#include <QHash>
 #include <QImage>
 #include <QMutex>
 #include <QObject>
 #include <QQuickImageProvider>
+#include <QString>
 #include <livekit/livekit.h>
 
-// Dostarcza QImage do QML przez image://livekit/<frameId>
-class VideoFrameProvider : public QQuickImageProvider {
+/**
+ * Jeden współdzielony image provider dla wszystkich strumieni wideo.
+ * Rejestrowany w QQmlEngine jako "lk".
+ * Format URL obrazu: image://lk/<klucz>/<frameId>
+ */
+class GlobalVideoProvider : public QQuickImageProvider {
 public:
-    VideoFrameProvider();
-    void updateFrame(QImage image);
-    QImage requestImage(const QString &id, QSize *size, const QSize &requestedSize) override;
+    GlobalVideoProvider();
+    void updateFrame(const QString &key, QImage image);
+    void removeFrame(const QString &key);
+    QImage requestImage(const QString &id, QSize *size,
+                        const QSize &requestedSize) override;
 
 private:
-    QMutex m_mutex;
-    QImage m_image;
+    QMutex _mutex;
+    QHash<QString, QImage> _frames;
 };
 
-// Obiekt eksponowany do QML; nasłuchuje nowych ramek wideo z LiveKit
+/**
+ * Reprezentuje jeden strumień wideo (lokalny lub zdalny).
+ * Eksponowany do QML; właściwość "source" zwraca aktualny URL obrazu.
+ */
 class VideoSurface : public QObject {
     Q_OBJECT
-    Q_PROPERTY(int frameId READ frameId NOTIFY frameReady)
+    Q_PROPERTY(QString source READ source NOTIFY frameReady)
 
 public:
-    explicit VideoSurface(VideoFrameProvider *provider, QObject *parent = nullptr);
+    explicit VideoSurface(GlobalVideoProvider *provider, const QString &key,
+                          QObject *parent = nullptr);
 
-    int frameId() const { return m_frameId; }
+    QString source() const;
 
-    // Wywoływane z wątku roboczego (Qt::DirectConnection)
+    // Wywoływane z wątku roboczego (strumień LiveKit)
     void onNewFrame(const livekit::VideoFrameEvent &event);
 
-    // Wywoływane bezpośrednio z MediaGenerator dla lokalnego podglądu
+    // Wywoływane z wątku kamery (lokalny podgląd)
     void onLocalFrame(const livekit::VideoFrame &frame);
 
 signals:
     void frameReady();
 
 private:
-    VideoFrameProvider *m_provider;
-    int m_frameId = 0;
+    void processFrame(const livekit::VideoFrame &frame);
+
+    GlobalVideoProvider *_provider; // nie jest właścicielem
+    QString _key;
+    int _frame_id = 0;
 };
