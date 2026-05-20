@@ -7,6 +7,14 @@ LiveKitService::LiveKitService() {}
 
 LiveKitService::~LiveKitService() { shutdown(); }
 
+void LiveKitService::setAudioMuted(bool muted) {
+    if (_media_capture) _media_capture->setAudioMuted(muted);
+}
+
+void LiveKitService::setVideoMuted(bool muted) {
+    if (_media_capture) _media_capture->setVideoMuted(muted);
+}
+
 void LiveKitService::setVideoSubscribedCallback(LivekitRoomDelegate::VideoSubscribedCb cb) {
     _on_video_subscribed = std::move(cb);
 }

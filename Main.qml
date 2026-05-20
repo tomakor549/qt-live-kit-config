@@ -113,5 +113,55 @@ Window {
             font.pixelSize: 14
             font.bold: true
         }
+
+        // ---- Pasek sterowania (mikrofon / kamera) ----
+        Row {
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 16
+            spacing: 16
+
+            // Przycisk mikrofonu
+            Rectangle {
+                width: 120; height: 40
+                radius: 8
+                color: roomViewModel.audioMuted ? "#cc3333" : "#333333"
+
+                Text {
+                    anchors.centerIn: parent
+                    text: roomViewModel.audioMuted ? "Mikrofon WYŁ" : "Mikrofon WŁ"
+                    color: "white"
+                    font.pixelSize: 13
+                    font.bold: true
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: roomViewModel.toggleAudio()
+                    cursorShape: Qt.PointingHandCursor
+                }
+            }
+
+            // Przycisk kamery
+            Rectangle {
+                width: 120; height: 40
+                radius: 8
+                color: roomViewModel.videoMuted ? "#cc3333" : "#333333"
+
+                Text {
+                    anchors.centerIn: parent
+                    text: roomViewModel.videoMuted ? "Kamera WYŁ" : "Kamera WŁ"
+                    color: "white"
+                    font.pixelSize: 13
+                    font.bold: true
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: roomViewModel.toggleVideo()
+                    cursorShape: Qt.PointingHandCursor
+                }
+            }
+        }
     }
 }

@@ -90,12 +90,12 @@ void MediaCapture::onVideoFrameChanged(const QVideoFrame &frame) {
     std::memcpy(livekit_frame.data(), img.constBits(),
                 static_cast<std::size_t>(img.sizeInBytes()));
 
-    // Podgląd lokalny (VideoSurface::onLocalFrame używa QueuedConnection wewnętrznie)
+    // Podgląd lokalny zawsze — użytkownik widzi siebie niezależnie od wyciszenia
     if (_local_preview_callback)
         _local_preview_callback(livekit_frame);
 
-    // Wyślij do LiveKit
-    if (_livekit_video_source)
+    // Wyślij do LiveKit tylko gdy wideo nie jest wyciszone
+    if (!_video_muted.load(std::memory_order_relaxed) && _livekit_video_source)
         _livekit_video_source->captureFrame(livekit_frame);
 }
 
@@ -112,6 +112,9 @@ void MediaCapture::readAudioChunk() {
 
     const QByteArray data = _audio_device->read(bytes_needed);
     if (data.size() < static_cast<int>(bytes_needed)) return;
+
+    // Odczytaj i wyrzuć dane gdy mikrofon jest wyciszony (opróżnij bufor)
+    if (_audio_muted) return;
 
     const auto *samples = reinterpret_cast<const int16_t *>(data.constData());
     const std::vector<int16_t> buffer(samples, samples + samples_per_chunk);

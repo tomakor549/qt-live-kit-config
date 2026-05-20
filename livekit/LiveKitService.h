@@ -21,6 +21,9 @@ public:
                  MediaCapture::FrameCallback localPreviewCallback = nullptr);
     void shutdown();
 
+    void setAudioMuted(bool muted);
+    void setVideoMuted(bool muted);
+
 private:
     livekit::Room _room;
     std::unique_ptr<LivekitRoomDelegate> _delegate;

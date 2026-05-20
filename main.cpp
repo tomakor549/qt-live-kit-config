@@ -13,12 +13,7 @@ int main(int argc, char *argv[]) {
 
   const QString url = QStringLiteral("wss://test-rtduq0pl.livekit.cloud");
   const QString token = QStringLiteral(
-      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9."
-      "eyJleHAiOjE3NzkzNTI5MzIsImlkZW50aXR5IjoiTWljaGHFgiBSYWRlY2tpIiwiaXNzIjoi"
-      "QVBJamZ3dVpFcWpnQ3FmIiwibmFtZSI6Ik1pY2hhxYIgUmFkZWNraSIsIm5iZiI6MTc3OTI2"
-      "NjUzMiwic3ViIjoiTWljaGHFgiBSYWRlY2tpIiwidmlkZW8iOnsicm9vbSI6Im1vamEtcG9r"
-      "b2oiLCJyb29tSm9pbiI6dHJ1ZX19.lztCvrMEmO8zrI1ckJx0-"
-      "yN0sELxe96QTHgxtwIbzX0");
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NzkzNTI5OTEsImlkZW50aXR5IjoiVG9tZWsgS29ybiB0ZXN0IiwiaXNzIjoiQVBJamZ3dVpFcWpnQ3FmIiwibmFtZSI6IlRvbWVrIEtvcm4gdGVzdCIsIm5iZiI6MTc3OTI2NjU5MSwic3ViIjoiVG9tZWsgS29ybiB0ZXN0IiwidmlkZW8iOnsicm9vbSI6Im1vamEtcG9rb2oiLCJyb29tSm9pbiI6dHJ1ZX19.GTYwLHkudTe8E1yoQIHj_3eLHv-AktqnxMnEQKhRvwU");
 
   // Jeden współdzielony provider obrazów dla wszystkich strumieni wideo.
   // engine.addImageProvider przejmuje własność obiektu.

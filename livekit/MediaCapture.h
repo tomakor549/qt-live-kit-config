@@ -9,6 +9,8 @@
 #include <QTimer>
 #include <QVideoSink>
 
+#include <atomic>
+
 #include <functional>
 #include <livekit/livekit.h>
 
@@ -29,6 +31,10 @@ public:
                FrameCallback localPreviewCallback = nullptr);
     void stop();
 
+    // Wywołuje się z wątku głównego; bezpieczne wielowątkowo
+    void setAudioMuted(bool muted) { _audio_muted = muted; }
+    void setVideoMuted(bool muted) { _video_muted.store(muted, std::memory_order_relaxed); }
+
 private slots:
     void onVideoFrameChanged(const QVideoFrame &frame);
     void readAudioChunk();
@@ -46,4 +52,8 @@ private:
     FrameCallback _local_preview_callback;
 
     bool _running = false;
+
+    // Wyciszenie — _video_muted czytany z wątku kamery, więc atomic
+    bool                _audio_muted = false;
+    std::atomic<bool>   _video_muted{false};
 };
