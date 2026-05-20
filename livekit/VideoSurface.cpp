@@ -62,3 +62,27 @@ void VideoSurface::onNewFrame(const livekit::VideoFrameEvent &event) {
         emit frameReady();
     }, Qt::QueuedConnection);
 }
+
+void VideoSurface::onLocalFrame(const livekit::VideoFrame &frame) {
+    try {
+        const livekit::VideoFrame *f = &frame;
+        livekit::VideoFrame converted;
+        if (f->type() != livekit::VideoBufferType::RGBA) {
+            converted = f->convert(livekit::VideoBufferType::RGBA);
+            f = &converted;
+        }
+
+        QImage img(f->data(), f->width(), f->height(),
+                   f->width() * 4, QImage::Format_RGBA8888);
+        m_provider->updateFrame(img.copy());
+
+    } catch (const std::exception &e) {
+        qWarning() << "VideoSurface: konwersja lokalnej ramki nie powiodła się:" << e.what();
+        return;
+    }
+
+    QMetaObject::invokeMethod(this, [this]() {
+        ++m_frameId;
+        emit frameReady();
+    }, Qt::QueuedConnection);
+}

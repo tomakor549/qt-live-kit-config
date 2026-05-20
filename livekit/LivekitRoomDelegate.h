@@ -17,8 +17,9 @@ private:
     QMap<QString, QThread *> _audio_threads;
 
 public:
-    VideoFrameReceiver *videoReceiver = nullptr;
-    AudioFrameReceiver *audioReceiver = nullptr;
+    VideoFrameReceiver *videoReceiver  = nullptr;
+    VideoFrameReceiver *videoReceiver2 = nullptr;
+    AudioFrameReceiver *audioReceiver  = nullptr;
 
     void onTrackSubscribed(livekit::Room &room,
                            const livekit::TrackSubscribedEvent &event) override;

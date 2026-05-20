@@ -15,7 +15,11 @@ void LivekitRoomDelegate::onTrackSubscribed(livekit::Room &room,
             std::static_pointer_cast<livekit::RemoteVideoTrack>(remoteTrack);
         auto stream = livekit::VideoStream::fromTrack(videoTrack, {});
 
-        auto thread = QThread::create([stream, receiver = videoReceiver]() {
+        // Route: 1st subscribed video → videoReceiver, 2nd → videoReceiver2
+        VideoFrameReceiver *receiver =
+            (_video_streams.isEmpty()) ? videoReceiver : videoReceiver2;
+
+        auto thread = QThread::create([stream, receiver]() {
             livekit::VideoFrameEvent frame;
             while (stream->read(frame)) {
                 if (receiver)

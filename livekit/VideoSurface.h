@@ -31,6 +31,9 @@ public:
     // Wywoływane z wątku roboczego (Qt::DirectConnection)
     void onNewFrame(const livekit::VideoFrameEvent &event);
 
+    // Wywoływane bezpośrednio z MediaGenerator dla lokalnego podglądu
+    void onLocalFrame(const livekit::VideoFrame &frame);
+
 signals:
     void frameReady();
 
