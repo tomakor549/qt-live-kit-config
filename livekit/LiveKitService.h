@@ -1,12 +1,11 @@
 #pragma once
 
 #include "LivekitRoomDelegate.h"
+#include "MediaGenerator.h"
 #include "MediaReceivers.h"
 
-#include <atomic>
 #include <memory>
 #include <string>
-#include <thread>
 #include <livekit/livekit.h>
 
 class LiveKitService {
@@ -21,11 +20,9 @@ public:
     AudioFrameReceiver *audioReceiver() const { return m_audioReceiver; }
 
 private:
-    std::atomic<bool> m_running{false};
     livekit::Room m_room;
     std::unique_ptr<LivekitRoomDelegate> m_delegate;
     VideoFrameReceiver *m_videoReceiver = nullptr;
     AudioFrameReceiver *m_audioReceiver = nullptr;
-    std::thread m_audioThread;
-    std::thread m_videoThread;
+    MediaGenerator m_mediaGenerator;
 };

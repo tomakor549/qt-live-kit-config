@@ -1,6 +1,5 @@
 #include "LiveKitService.h"
-#include "AudioGenerator.h"
-#include "VideoGenerator.h"
+#include "MediaGenerator.h"
 
 #include <QDebug>
 
@@ -73,21 +72,12 @@ bool LiveKitService::connect(const std::string &url, const std::string &token) {
         return false;
     }
 
-    m_running = true;
-    m_audioThread = std::thread(generateAudioThread, audioSource, std::ref(m_running));
-    m_videoThread = std::thread(generateVideoThread, videoSource, std::ref(m_running));
+    m_mediaGenerator.start(audioSource, videoSource);
 
     return true;
 }
 
 void LiveKitService::shutdown() {
-    if (!m_running.exchange(false))
-        return;
-
-    if (m_audioThread.joinable())
-        m_audioThread.join();
-    if (m_videoThread.joinable())
-        m_videoThread.join();
-
+    m_mediaGenerator.stop();
     livekit::shutdown();
 }

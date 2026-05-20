@@ -27,10 +27,8 @@ qt_add_qml_module(appLivekit
         livekit/MediaReceivers.h
         livekit/LivekitRoomDelegate.h
         livekit/LivekitRoomDelegate.cpp
-        livekit/AudioGenerator.h
-        livekit/AudioGenerator.cpp
-        livekit/VideoGenerator.h
-        livekit/VideoGenerator.cpp
+        livekit/MediaGenerator.h
+        livekit/MediaGenerator.cpp
         livekit/LiveKitService.h
         livekit/LiveKitService.cpp
         livekit/VideoSurface.h

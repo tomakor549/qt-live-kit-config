@@ -12,12 +12,7 @@ int main(int argc, char *argv[]) {
     livekit::initialize(livekit::LogLevel::Info, livekit::LogSink::kConsole);
 
     const std::string url = "wss://test-rtduq0pl.livekit.cloud";
-    const std::string token =
-        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9."
-        "eyJleHAiOjE3NzkxODc0MzIsImlkZW50aXR5IjoidXNlcjEiLCJpc3MiOiJBUElqZnd1"
-        "WkVxamdDcWYiLCJuYW1lIjoidXNlcjEiLCJuYmYiOjE3NzkxMDEwMzIsInN1YiI6InVz"
-        "ZXIxIiwidmlkZW8iOnsicm9vbSI6Im1vamEtcG9rb2oiLCJyb29tSm9pbiI6dHJ1ZX19"
-        ".UN8cTSdGnHBEga4gcto15hdCD7p7Lur28YkcbKMvymI";
+    const std::string token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NzkzNTE1NzgsImlkZW50aXR5IjoidXNlcjEiLCJpc3MiOiJBUElqZnd1WkVxamdDcWYiLCJuYW1lIjoidXNlcjEiLCJuYmYiOjE3NzkyNjUxNzgsInN1YiI6InVzZXIxIiwidmlkZW8iOnsicm9vbSI6Im1vamEtcG9rb2oiLCJyb29tSm9pbiI6dHJ1ZX19.beiSuaEezAZawMAw-3stmcugYR22sllVSGnDtxH45dI";
 
     // Image provider rejestrujemy przed utworzeniem engine
     auto *provider = new VideoFrameProvider();  // silnik przejmuje własność
