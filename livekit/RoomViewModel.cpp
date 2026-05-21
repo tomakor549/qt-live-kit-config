@@ -4,8 +4,8 @@
 #include <QDebug>
 #include <QMediaDevices>
 
-RoomViewModel::RoomViewModel(GlobalVideoProvider *provider, QObject *parent)
-    : QObject(parent), _provider(provider) {
+RoomViewModel::RoomViewModel(QObject *parent)
+    : QObject(parent) {
   // Rejestracja callbacków przed wywołaniem connectToRoom()
   _service.setVideoSubscribedCallback(
       [this](const QString &identity, const QString &sid,
@@ -18,8 +18,8 @@ RoomViewModel::RoomViewModel(GlobalVideoProvider *provider, QObject *parent)
   _service.setAudioUnsubscribedCallback(
       [this](const QString &sid) { onAudioUnsubscribed(sid); });
 
-  // Lokalna powierzchnia wideo (stały klucz "local")
-  _local_surface = new VideoSurface(_provider, _local_surface_prefix, this);
+  // Lokalna powierzchnia wideo
+  _local_surface = new VideoSurface(this);
 }
 
 RoomViewModel::~RoomViewModel() {
@@ -58,8 +58,8 @@ void RoomViewModel::onVideoSubscribed(const QString &identity,
                                       VideoFrameReceiver *receiver) {
   qDebug() << "RoomViewModel: nowy strumień wideo od" << identity;
 
-  const QString key = _remote_surface_prefix + sid;
-  auto *surface = new VideoSurface(_provider, key, this);
+  const QString key = sid;
+  auto *surface = new VideoSurface(this);
 
   // Qt::DirectConnection — onNewFrame działa w wątku strumienia;
   // wewnętrznie używa invokeMethod do aktualizacji frameId na głównym wątku.
@@ -105,8 +105,6 @@ void RoomViewModel::onVideoUnsubscribed(const QString &sid) {
   qDebug() << "RoomViewModel: strumień wideo odłączony, sid:" << sid;
 
   if (_video_surfaces.contains(sid)) {
-    // Usuń klucz z providera przed usunięciem powierzchni
-    _provider->removeFrame(_remote_surface_prefix + sid);
     auto *surface = _video_surfaces.take(sid);
     _remote_surfaces.removeOne(surface);
     delete surface;

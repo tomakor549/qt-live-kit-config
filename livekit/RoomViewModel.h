@@ -24,8 +24,7 @@ class RoomViewModel : public QObject {
   Q_PROPERTY(bool videoMuted READ videoMuted NOTIFY videoMutedChanged)
 
 public:
-  explicit RoomViewModel(GlobalVideoProvider *provider,
-                         QObject *parent = nullptr);
+  explicit RoomViewModel(QObject *parent = nullptr);
   ~RoomViewModel() override;
 
   void connectToRoom(const QString &url, const QString &token);
@@ -52,11 +51,7 @@ private:
   void onVideoUnsubscribed(const QString &sid);
   void onAudioUnsubscribed(const QString &sid);
 
-  GlobalVideoProvider
-      *_provider; // nie jest właścicielem; engine jest właścicielem
   LiveKitService _service;
-  const QString _remote_surface_prefix = "remote-";
-  const QString _local_surface_prefix = "local";
 
   VideoSurface *_local_surface = nullptr;
 

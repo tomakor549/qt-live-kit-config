@@ -22,7 +22,12 @@ qt_add_executable(appLivekit main.cpp)
 
 qt_add_qml_module(appLivekit
     URI Livekit
-    QML_FILES Main.qml
+    QML_FILES
+        Main.qml
+        qml/LocalView.qml
+        qml/MuteButton.qml
+        qml/ParticipantTile.qml
+        qml/RemoteGallery.qml
     SOURCES
         livekit/MediaReceivers.h
         livekit/LivekitRoomDelegate.h

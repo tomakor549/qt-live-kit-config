@@ -2,58 +2,21 @@
 
 #include <QDebug>
 #include <QMetaObject>
-#include <QMutexLocker>
-
-// ---------------------------------------------------------------------------
-// GlobalVideoProvider
-// ---------------------------------------------------------------------------
-
-GlobalVideoProvider::GlobalVideoProvider()
-    : QQuickImageProvider(QQuickImageProvider::Image)
-{}
-
-void GlobalVideoProvider::updateFrame(const QString &key, QImage image) {
-    QMutexLocker lock(&_mutex);
-    _frames[key] = std::move(image);
-}
-
-void GlobalVideoProvider::removeFrame(const QString &key) {
-    QMutexLocker lock(&_mutex);
-    _frames.remove(key);
-}
-
-QImage GlobalVideoProvider::requestImage(const QString &id, QSize *size,
-                                         const QSize &requestedSize) {
-    // id = "<klucz>/<frameId>" — wyodrębniamy klucz przed pierwszym '/'
-    const QString key = id.section(QLatin1Char('/'), 0, 0);
-    QMutexLocker lock(&_mutex);
-    const QImage img = _frames.value(key);
-    if (size)
-        *size = img.size();
-    if (!requestedSize.isEmpty() && !img.isNull())
-        return img.scaled(requestedSize, Qt::KeepAspectRatio, Qt::SmoothTransformation);
-    return img;
-}
 
 // ---------------------------------------------------------------------------
 // VideoSurface
 // ---------------------------------------------------------------------------
 
-VideoSurface::VideoSurface(GlobalVideoProvider *provider, const QString &key,
-                           QObject *parent)
+VideoSurface::VideoSurface(QObject *parent)
     : QObject(parent)
-    , _provider(provider)
-    , _key(key)
 {}
 
-QString VideoSurface::source() const {
-    if (_frame_id == 0)
-        return QString();
-    return QStringLiteral("image://lk/") + _key + QLatin1Char('/')
-           + QString::number(_frame_id);
-}
+void VideoSurface::setSink(QVideoSink *sink) { _sink = sink; }
+
+bool VideoSurface::hasFrame() const { return _has_frame; }
 
 void VideoSurface::processFrame(const livekit::VideoFrame &frame) {
+    QVideoFrame videoFrame;
     try {
         const livekit::VideoFrame *f = &frame;
         livekit::VideoFrame converted;
@@ -62,20 +25,30 @@ void VideoSurface::processFrame(const livekit::VideoFrame &frame) {
             f = &converted;
         }
 
-        QImage img(f->data(), f->width(), f->height(),
-                   f->width() * 4, QImage::Format_RGBA8888);
-        _provider->updateFrame(_key, img.copy());
-
+        QVideoFrameFormat format(QSize(f->width(), f->height()),
+                                 QVideoFrameFormat::Format_RGBA8888);
+        videoFrame = QVideoFrame(format);
+        if (videoFrame.map(QVideoFrame::WriteOnly)) {
+            memcpy(videoFrame.bits(0), f->data(),
+                   static_cast<size_t>(f->width()) * f->height() * 4);
+            videoFrame.unmap();
+        }
     } catch (const std::exception &e) {
         qWarning() << "VideoSurface: konwersja ramki nie powiodła się:" << e.what();
         return;
     }
 
-    // Powiadomienie QML musi nastąpić z głównego wątku
-    QMetaObject::invokeMethod(this, [this]() {
-        ++_frame_id;
-        emit frameReady();
-    }, Qt::QueuedConnection);
+    if (!_sink)
+        return;
+    // QVideoSink::setVideoFrame jest bezpieczne z dowolnego wątku
+    _sink->setVideoFrame(videoFrame);
+
+    if (!_has_frame) {
+        QMetaObject::invokeMethod(this, [this]() {
+            _has_frame = true;
+            emit hasFrameChanged();
+        }, Qt::QueuedConnection);
+    }
 }
 
 void VideoSurface::onNewFrame(const livekit::VideoFrameEvent &event) {

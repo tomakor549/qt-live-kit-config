@@ -1,5 +1,4 @@
 #include "livekit/RoomViewModel.h"
-#include "livekit/VideoSurface.h"
 
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
@@ -15,18 +14,12 @@ int main(int argc, char *argv[]) {
   const QString token = QStringLiteral(
       "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NzkzNTI5OTEsImlkZW50aXR5IjoiVG9tZWsgS29ybiB0ZXN0IiwiaXNzIjoiQVBJamZ3dVpFcWpnQ3FmIiwibmFtZSI6IlRvbWVrIEtvcm4gdGVzdCIsIm5iZiI6MTc3OTI2NjU5MSwic3ViIjoiVG9tZWsgS29ybiB0ZXN0IiwidmlkZW8iOnsicm9vbSI6Im1vamEtcG9rb2oiLCJyb29tSm9pbiI6dHJ1ZX19.GTYwLHkudTe8E1yoQIHj_3eLHv-AktqnxMnEQKhRvwU");
 
-  // Jeden współdzielony provider obrazów dla wszystkich strumieni wideo.
-  // engine.addImageProvider przejmuje własność obiektu.
-  auto *global_provider = new GlobalVideoProvider();
-
-  // ViewModel musi być zadeklarowany PRZED engine, żeby engine (i provider)
-  // został zniszczony PIERWSZY (LIFO), co gwarantuje, że strumienie są
-  // zatrzymane przed usunięciem providera.
-  RoomViewModel view_model(global_provider);
+  // ViewModel musi być zadeklarowany PRZED engine, żeby engine
+  // został zniszczony PIERWSZY (LIFO).
+  RoomViewModel view_model;
   view_model.connectToRoom(url, token);
 
   QQmlApplicationEngine engine;
-  engine.addImageProvider(QStringLiteral("lk"), global_provider);
   engine.rootContext()->setContextProperty(QStringLiteral("roomViewModel"),
                                            &view_model);
 
